@@ -166,8 +166,8 @@ def write_json(path, value):
 
 
 PREVIEW_MODS = ("file-preview", "preview-pane")
-# Viewr ships in this repository (mods/viewr) rather than in a pinned source.
-LOCAL_MODS = ("viewr",)
+# Viewr and Dictate ship in this repository (mods/<name>) rather than in a pinned source.
+LOCAL_MODS = ("viewr", "dictate")
 OWNED = ("reader", "md-files", "powr", "spacr", "switchr-agents", "switchr-new-menu",
          "switchr-sheet-tabs", "remote-control") + PREVIEW_MODS + LOCAL_MODS
 
@@ -313,6 +313,12 @@ def main():
         keys = json_file(APP / "keys.json")
         keys.setdefault("layout:main-powr", {}).setdefault("ctrl-shift-a", "mod.open:switchr-new-menu")
         keys.setdefault("layout:main-powr", {}).setdefault("alt-b", "mod.open:powr")
+        # Dictate: Cmd-Shift-M opens it, and the same key inside its dialog finishes it.
+        # Leave the key alone if the person already uses it for something else.
+        bound = {key for name, section in keys.items() if name != "mod:dictate" and isinstance(section, dict) for key in section}
+        if "global" in keys and "cmd-shift-m" not in bound:
+            keys["global"]["cmd-shift-m"] = "mod.open:dictate"
+        keys.setdefault("mod:dictate", {}).setdefault("cmd-shift-m", "dictate.finish")
         write_json(APP / "keys.json", keys)
         layout_path = APP / "layouts/main-powr.json"
         layout = json_file(ROOT / "profile/main-powr.json")

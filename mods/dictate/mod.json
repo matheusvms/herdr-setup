@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Dictate",
+  "overlay": { "kind": "dialog", "width": 380, "height": 150 },
+  "palette": [
+    { "title": "Dictate (talk instead of typing)", "command": "mod.open", "args": { "name": "dictate" }, "words": "voice dictation speech microphone talk whisper" }
+  ]
+}

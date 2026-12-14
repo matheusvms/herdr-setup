@@ -43,3 +43,23 @@ The [100 MiB upload fork](https://github.com/Vandermode/herdr-core/tree/feature/
 - A short relative path that doesn't exist where the terminal is gets searched for in that folder's subfolders.
 
 Remote files are copied over `hc exec` into `data/viewr/` under the Herdr home, and nothing is uploaded anywhere else. The Swift renderer compiles on first use. Every other link passes through to `file-preview`. To turn Viewr off, remove `"viewr"` from `link_handlers` in the layout.
+
+## Dictate: talk to your agents
+
+[mods/dictate](mods/dictate) adds voice dictation to any terminal, including agents on remote machines.
+
+1. Click into an agent and press **Command-Shift-M**. A small Listening window opens.
+2. Speak in any language Whisper knows. Whisper detects the language for each recording.
+3. Press **Command-Shift-M** again or **Enter**. The text is pasted into the agent's input without pressing Enter, so you can read it before sending. **Esc** cancels.
+
+Speech is transcribed on the Mac with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and the large-v3-turbo model, which takes about two seconds for a sentence. Nothing is uploaded, and each recording is deleted once it is transcribed. Pasting goes through the clipboard, and the previous clipboard text is restored afterwards.
+
+The 574 MB model isn't part of the main install. Run this once:
+
+```sh
+~/.config/herdr-app/mods/dictate/setup.sh
+```
+
+The script installs ffmpeg and whisper-cpp with Homebrew, downloads the model and checks its SHA-256, and creates `data/dictate/words.txt` under the Herdr home. Allow the microphone for Herdr the first time macOS asks.
+
+In `words.txt`, plain lines are names and jargon Whisper should expect. A line like `her door => Herdr` always replaces the left side with the right. The installer binds Command-Shift-M only if that key is still free in `keys.json`.
