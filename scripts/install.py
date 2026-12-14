@@ -166,14 +166,16 @@ def write_json(path, value):
 
 
 PREVIEW_MODS = ("file-preview", "preview-pane")
+# Viewr ships in this repository (mods/viewr) rather than in a pinned source.
+LOCAL_MODS = ("viewr",)
 OWNED = ("reader", "md-files", "powr", "spacr", "switchr-agents", "switchr-new-menu",
-         "switchr-sheet-tabs", "remote-control") + PREVIEW_MODS
+         "switchr-sheet-tabs", "remote-control") + PREVIEW_MODS + LOCAL_MODS
 
 
 def matching_preview(source, target):
     # The first manually installed preview has no ownership marker. Only adopt
     # identical sources. Generated declarations and the Swift build can vary.
-    if target.name not in PREVIEW_MODS or target.is_symlink() or not target.is_dir():
+    if target.name not in PREVIEW_MODS + LOCAL_MODS or target.is_symlink() or not target.is_dir():
         return False
     def files(folder):
         return {p.name: p.read_bytes() for p in folder.iterdir()
@@ -259,6 +261,8 @@ def assemble(stage, reader, powr, browser):
     shutil.copy2(reader / "mods/reader/main.js", mods / "md-files/reader.js")
     copy(package("controller") / "remote-control", mods / "remote-control")
     run(reader / "scripts/stage-preview-macos", mods)
+    for name in LOCAL_MODS:
+        copy(ROOT / "mods" / name, mods / name)
     for name in OWNED:
         run("herdr-app", "check", mods / name)
         publish(mods / name, system / name)

@@ -466,6 +466,7 @@
   ],
   "preview": "mods/sheet-tabs/preview.svg",
   "link_handlers": [
+    "viewr",
     "file-preview"
   ]
 }

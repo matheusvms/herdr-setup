@@ -31,3 +31,15 @@ For native hover highlighting, install Rust 1.95.0 and Zig 0.16.0 and run the fo
 Quit Herdr and open **Herdr Preview** from the user Applications folder. The [pinned desktop fork](https://github.com/Vandermode/herdr-app/tree/feature/link-hover) shares your existing core and configuration. It is locally signed and does not install official desktop updates. The original Herdr.app stays available. Without the build option, the profile uses the existing desktop or installs official 0.1.21 on a fresh Mac. Upgrade older desktops to at least 0.1.21 before using terminal link handlers.
 
 The [100 MiB upload fork](https://github.com/Vandermode/herdr-core/tree/feature/stream-100mib) is maintained separately. This installer preserves an existing hc installation and uses the official package when hc is absent.
+
+## Viewr: images, PDFs and HTML from agent terminals
+
+[mods/viewr](mods/viewr) adds a Command-click handler that runs before `file-preview`.
+
+- **Images and PDFs** open in a Viewr pane to the right of the terminal. macOS draws them with PDFKit and ImageIO, so remote hosts need no extra tools. The pane reloads when the file changes.
+- **HTML pages** open in the default web browser. Pages on a remote machine are copied first, together with the images, styles and scripts they link to.
+- Codex's `vscode://file/…` citation links are treated like plain paths.
+- Paths that an agent wraps onto two lines are joined before opening.
+- A short relative path that doesn't exist where the terminal is gets searched for in that folder's subfolders.
+
+Remote files are copied over `hc exec` into `data/viewr/` under the Herdr home, and nothing is uploaded anywhere else. The Swift renderer compiles on first use. Every other link passes through to `file-preview`. To turn Viewr off, remove `"viewr"` from `link_handlers` in the layout.

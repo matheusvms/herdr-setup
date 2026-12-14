@@ -1,0 +1,31 @@
+{
+  "place": "none",
+  "title": "Viewr",
+  "size": 520,
+  "link_handlers": [
+    {
+      "kind": "file",
+      "pattern": "(?i)\\.(png|jpe?g|gif|webp|bmp|tiff?|heic|heif|svg|pdf|x?html?)$"
+    },
+    {
+      "kind": "url",
+      "pattern": "(?i)^(vscode|vscode-insiders|cursor|windsurf)://file/.*\\.(png|jpe?g|gif|webp|bmp|tiff?|heic|heif|svg|pdf|x?html?)(:\\d+){0,2}$"
+    },
+    {
+      "kind": "file",
+      "pattern": "."
+    }
+  ],
+  "palette": [
+    {
+      "title": "Open image or PDF…",
+      "command": "pane.split",
+      "args": {
+        "direction": "right",
+        "mod": "viewr",
+        "props": {}
+      },
+      "words": "viewr pdf image picture png preview viewer"
+    }
+  ]
+}

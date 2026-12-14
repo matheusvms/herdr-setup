@@ -62,6 +62,7 @@ assert json.loads((profile/"settings.json").read_text())["zoom"]==1.2
 assert json.loads((profile/"settings.json").read_text())["font_ligatures"] is True
 assert json.loads((profile/"shared.json").read_text())["powr.modules"]["switchr"]
 assert (profile/"mods/md-files/main.js").is_file()
+assert (profile/"mods/viewr/link.js").is_file()
 PY
 python3 - <<'PY'
 import json, os, subprocess
