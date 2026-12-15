@@ -1,0 +1,23 @@
+{
+  "place": "none",
+  "title": "Transfers",
+  "size": 150,
+  "overlay": { "kind": "dialog", "width": 540, "height": 480 },
+  "link_handlers": [
+    { "kind": "file", "pattern": "." }
+  ],
+  "palette": [
+    {
+      "title": "Download from a cluster…",
+      "command": "mod.open",
+      "args": { "name": "transfers" },
+      "words": "download transfer copy rsync scp file folder data cluster remote fetch"
+    },
+    {
+      "title": "Show or hide transfers",
+      "command": "layout.toggle",
+      "args": { "id": "transfers" },
+      "words": "downloads transfers progress rsync"
+    }
+  ]
+}

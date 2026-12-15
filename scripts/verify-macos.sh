@@ -66,6 +66,7 @@ assert (profile/"mods/viewr/link.js").is_file()
 assert (profile/"mods/dictate/dictate.sh").is_file()
 assert (profile/"mods/code/main.js").is_file()
 assert (profile/"mods/jobs/main.js").is_file()
+assert (profile/"mods/transfers/transfer.sh").is_file()
 PY
 python3 - <<'PY'
 import json, os, subprocess

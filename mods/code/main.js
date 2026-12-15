@@ -7,7 +7,7 @@
 // through shared("code.open").
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState } from "gpui-base";
-import { checking, exec, focused, pickFiles, props, settings, shared, theme, window } from "herdr";
+import { checking, exec, focused, openOverlay, pickFiles, props, settings, shared, theme, window } from "herdr";
 
 const LIMIT = 1048576; // bytes shown: the start of a bigger file
 const LOG_LIMIT = 262144; // the end of a log, re-read whenever it grows
@@ -261,7 +261,10 @@ export default class Code extends View {
         .child(this.button(t, "wrap", "Wrap", (_e, cx) => { this.wrap = !this.wrap; this.state?.set_soft_wrap(this.wrap); cx.notify(); }, { active: this.wrap })))
       .when(Boolean(this.file), (el) => el
         .child(this.button(t, "reload", "↻", (_e, cx) => this.open({ file: this.file, machine: this.machine, line: this.line, end: this.end }, cx, true)))
-        .when(!this.machine, (el) => el.child(this.button(t, "external", "Open ↗", () => { exec("open", [this.file]).catch(() => {}); }))))
+        .when(!this.machine, (el) => el.child(this.button(t, "external", "Open ↗", () => { exec("open", [this.file]).catch(() => {}); })))
+        .when(Boolean(this.machine), (el) => el.child(this.button(t, "download", "Download", () => {
+          openOverlay({ mod: "transfers", kind: "dialog", width: 540, height: 480, props: { machine: this.machine, path: this.file } });
+        }))))
       .child(this.button(t, "choose", "…", (_e, cx) => this.choose(cx)));
   }
 
