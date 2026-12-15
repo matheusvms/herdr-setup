@@ -251,6 +251,16 @@
                 "weight": 1
               },
               "min": 90
+            },
+            {
+              "id": "jobs",
+              "type": "block",
+              "size": {
+                "px": 220
+              },
+              "content": {
+                "mod": "jobs"
+              }
             }
           ],
           "divider": {

@@ -166,8 +166,8 @@ def write_json(path, value):
 
 
 PREVIEW_MODS = ("file-preview", "preview-pane")
-# Viewr and Dictate ship in this repository (mods/<name>) rather than in a pinned source.
-LOCAL_MODS = ("viewr", "dictate")
+# Viewr, Dictate, Code and Jobs ship in this repository (mods/<name>) rather than in a pinned source.
+LOCAL_MODS = ("viewr", "dictate", "code", "jobs")
 OWNED = ("reader", "md-files", "powr", "spacr", "switchr-agents", "switchr-new-menu",
          "switchr-sheet-tabs", "remote-control") + PREVIEW_MODS + LOCAL_MODS
 
@@ -319,6 +319,9 @@ def main():
         if "global" in keys and "cmd-shift-m" not in bound:
             keys["global"]["cmd-shift-m"] = "mod.open:dictate"
         keys.setdefault("mod:dictate", {}).setdefault("cmd-shift-m", "dictate.finish")
+        # Jobs: Cmd-Shift-J shows or hides the cluster jobs list in the sidebar, if that key is free.
+        if "global" in keys and "cmd-shift-j" not in bound:
+            keys["global"]["cmd-shift-j"] = "layout.toggle:jobs"
         write_json(APP / "keys.json", keys)
         layout_path = APP / "layouts/main-powr.json"
         layout = json_file(ROOT / "profile/main-powr.json")

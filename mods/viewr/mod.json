@@ -5,11 +5,11 @@
   "link_handlers": [
     {
       "kind": "file",
-      "pattern": "(?i)\\.(png|jpe?g|gif|webp|bmp|tiff?|heic|heif|svg|pdf|x?html?)$"
+      "pattern": "(?i)\\.(png|jpe?g|gif|webp|bmp|tiff?|heic|heif|svg|pdf|x?html?|md|markdown|py|pyi|pyx|sh|bash|zsh|slurm|sbatch|pbs|c|h|cc|cpp|cxx|hh|hpp|cu|cuh|rs|go|java|kt|scala|swift|js|mjs|cjs|jsx|ts|tsx|mts|cts|json|jsonc|ya?ml|toml|ini|cfg|conf|lua|rb|pl|php|r|jl|m|sql|tex|bib|sty|cls|css|scss|xml|vue|svelte|proto|cmake|mk|diff|patch|txt|log|out|err|csv|tsv)$"
     },
     {
       "kind": "url",
-      "pattern": "(?i)^(vscode|vscode-insiders|cursor|windsurf)://file/.*\\.(png|jpe?g|gif|webp|bmp|tiff?|heic|heif|svg|pdf|x?html?)(:\\d+){0,2}$"
+      "pattern": "(?i)^(vscode|vscode-insiders|cursor|windsurf)://file/.*\\.(png|jpe?g|gif|webp|bmp|tiff?|heic|heif|svg|pdf|x?html?|md|markdown|py|pyi|pyx|sh|bash|zsh|slurm|sbatch|pbs|c|h|cc|cpp|cxx|hh|hpp|cu|cuh|rs|go|java|kt|scala|swift|js|mjs|cjs|jsx|ts|tsx|mts|cts|json|jsonc|ya?ml|toml|ini|cfg|conf|lua|rb|pl|php|r|jl|m|sql|tex|bib|sty|cls|css|scss|xml|vue|svelte|proto|cmake|mk|diff|patch|txt|log|out|err|csv|tsv)(:\\d+(-\\d+)?){0,2}(#L\\d+(-L?\\d+)?)?$"
     },
     {
       "kind": "file",

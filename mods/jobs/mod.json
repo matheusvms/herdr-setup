@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Jobs",
+  "size": 200,
+  "palette": [
+    { "title": "Show or hide cluster jobs", "command": "layout.toggle", "args": { "id": "jobs" }, "words": "slurm squeue sacct jobs cluster hpc queue" }
+  ]
+}

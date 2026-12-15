@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "Code",
+  "size": 560,
+  "palette": [
+    {
+      "title": "Open code file…",
+      "command": "pane.split",
+      "args": { "direction": "right", "mod": "code", "props": {} },
+      "words": "code source view viewer python script syntax highlight"
+    }
+  ]
+}

@@ -2,6 +2,9 @@
 // Viewr pane beside that terminal. A Viewr pane already in the tab is reused.
 // An .html page opens in the browser instead (Herdr has no web view); a page on another
 // machine is copied here first with the pictures, styles and scripts it links to.
+// Markdown (.md) opens rendered in Herdr's Reader beside the terminal, and code (train.py:120)
+// in the Code mod with that line marked, unless the layout also has Reader's own
+// `file-preview` handler and its patterns claim that kind of file: then it gets the click.
 // Codex prints file citations as editor links (vscode://file/<path>), so those count too.
 //
 // Self-contained on purpose: a link handler only gets the "herdr" module. Importing the mod's
@@ -12,8 +15,15 @@ const { appHome, exec, notify, panes, readTextFile, run, setShared, writeTextFil
 const terminalRows = (...args) => (typeof herdr.terminalRows === "function" ? herdr.terminalRows(...args) : null);
 
 const EDITOR_LINK = /^(?:vscode|vscode-insiders|cursor|windsurf):\/\/file(\/[^?#]*)/i;
-const MEDIA = /\.(png|jpe?g|gif|webp|bmp|tiff?|heic|heif|svg|pdf|x?html?)(:\d+){0,2}$/i;
+// Source and plain-text files the Code mod shows (keep in step with mod.json).
+const CODE_EXT = "py|pyi|pyx|sh|bash|zsh|slurm|sbatch|pbs|c|h|cc|cpp|cxx|hh|hpp|cu|cuh|rs|go|java|kt|scala|swift"
+  + "|js|mjs|cjs|jsx|ts|tsx|mts|cts|json|jsonc|ya?ml|toml|ini|cfg|conf|lua|rb|pl|php|r|jl|m|sql|tex|bib|sty|cls"
+  + "|css|scss|xml|vue|svelte|proto|cmake|mk|diff|patch|txt|log|out|err|csv|tsv";
+const LINES = "(?::\\d+(?:-\\d+)?){0,2}(?:#L\\d+(?:-L?\\d+)?)?";
+const MEDIA = new RegExp("\\.(png|jpe?g|gif|webp|bmp|tiff?|heic|heif|svg|pdf|x?html?|md|markdown|" + CODE_EXT + ")" + LINES + "$", "i");
+const isCode = (file) => new RegExp("\\.(" + CODE_EXT + ")$", "i").test(file || "");
 const isHtml = (file) => /\.x?html?$/i.test(file || "");
+const isMarkdown = (file) => /\.(md|markdown)$/i.test(file || "");
 const where = (machine, timeout) => (machine ? { on: machine, timeout } : { timeout });
 
 // One line per click and per problem, in data/viewr/link.log (last 300 lines).
@@ -23,7 +33,19 @@ function log(entry) {
     appHome() + "/data/viewr/link.log"]).catch(() => {});
 }
 
+// The line an agent pointed at: file.py:120, file.py:120:5, file.py:120-135, file.py#L120-L135.
+function lineOf(text) {
+  const m = /#L(\d+)(?:-L?(\d+))?$/.exec(text) || /:(\d+)(?:-(\d+))?(?::\d+)?$/.exec(text);
+  return m ? { line: Number(m[1]), end: m[2] ? Number(m[2]) : null } : { line: null, end: null };
+}
+
 function target(link, source) {
+  const at = lineOf(String(link.kind === "url" ? link.url || link.raw || "" : link.raw || "").trim().replace(/[\s'"`)>\],;.]+$/, ""));
+  const found = base(link, source);
+  return found && { ...found, ...at };
+}
+
+function base(link, source) {
   let raw;
   if (link.kind === "url") {
     // The path in an editor link is on the machine the terminal runs on.
@@ -132,6 +154,11 @@ async function handle(link, source) {
     await openHtml(open);
     return "handled";
   }
+  if (isMarkdown(open.file) || isCode(open.file)) {
+    if (await previewTakes(open.file)) return "pass";
+    await (isCode(open.file) ? openCode(open, source) : openMarkdown(open, source));
+    return "handled";
+  }
   const existing = source.tab ? panes().find((p) => p.mod === "viewr" && p.tab === source.tab) : null;
   if (existing) {
     setShared("viewr.open", { tab: source.tab, ...open, at: Date.now() });
@@ -143,6 +170,75 @@ async function handle(link, source) {
     run("tab.new", { mod: "viewr", props: open });
   }
   return "handled";
+}
+
+// Whether the layout's `file-preview` handler (Reader's docked preview) claims this file by name.
+// Its catch-all pattern doesn't count; an unreadable manifest does, to stay out of its way.
+async function previewTakes(file) {
+  if (!(herdr.layout?.()?.link_handlers ?? []).includes("file-preview")) return false;
+  try {
+    const manifest = JSON.parse(await readTextFile(appHome() + "/mods/file-preview/mod.json"));
+    return (manifest.link_handlers ?? []).some(({ kind, pattern }) => {
+      if (kind !== "file" || typeof pattern !== "string" || pattern === ".") return false;
+      const ci = pattern.startsWith("(?i)");
+      return new RegExp(ci ? pattern.slice(4) : pattern, ci ? "i" : "").test(file);
+    });
+  } catch {
+    return true;
+  }
+}
+
+// MARK: Markdown
+
+// Herdr's Reader mod renders it (equations, diagrams, pictures), reloads it as an agent edits it,
+// and reads files on other machines (read only there). Reader takes its file once, so a
+// Reader pane this tab already has is replaced rather than reused.
+async function openMarkdown(open, source) {
+  let file;
+  try {
+    file = (await locate(open)).resolved;
+  } catch (e) {
+    const problem = String(e?.message || e);
+    notify({ title: "Couldn't open " + open.file.split("/").pop(), body: problem, level: "error" });
+    await log({ markdown: "failed", error: problem });
+    return;
+  }
+  const props = { file, on: open.machine ?? null };
+  if (source.tab) for (const p of panes()) if (p.mod === "reader" && p.tab === source.tab) run("pane.close", { pane: p.pane });
+  if (source.pane) {
+    run("pane.split", { pane: source.pane, direction: "right", mod: "reader", props });
+    run("pane.focus", { pane: source.pane });
+  } else {
+    run("tab.new", { mod: "reader", props });
+  }
+  await log({ markdown: "opened", file, machine: props.on });
+}
+
+// MARK: Code
+
+// The Code mod shows it read-only with syntax colors, scrolled to the clicked line, and
+// follows the file as an agent edits it. One Code pane per tab, reused for the next click.
+async function openCode(open, source) {
+  let file;
+  try {
+    file = (await locate(open)).resolved;
+  } catch (e) {
+    const problem = String(e?.message || e);
+    notify({ title: "Couldn't open " + open.file.split("/").pop(), body: problem, level: "error" });
+    await log({ code: "failed", error: problem });
+    return;
+  }
+  const props = { tab: source.tab ?? null, file, machine: open.machine ?? null, line: open.line, end: open.end };
+  const existing = source.tab ? panes().find((p) => p.mod === "code" && p.tab === source.tab) : null;
+  if (existing) {
+    setShared("code.open", { ...props, at: Date.now() });
+  } else if (source.pane) {
+    run("pane.split", { pane: source.pane, direction: "right", mod: "code", props });
+    run("pane.focus", { pane: source.pane });
+  } else {
+    run("tab.new", { mod: "code", props });
+  }
+  await log({ code: existing ? "reused" : "opened", file, machine: props.machine, line: open.line });
 }
 
 // MARK: HTML pages

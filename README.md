@@ -38,11 +38,13 @@ The [100 MiB upload fork](https://github.com/Vandermode/herdr-core/tree/feature/
 
 - **Images and PDFs** open in a Viewr pane to the right of the terminal. macOS draws them with PDFKit and ImageIO, so remote hosts need no extra tools. The pane reloads when the file changes.
 - **HTML pages** open in the default web browser. Pages on a remote machine are copied first, together with the images, styles and scripts they link to.
+- **Code and text files** such as `train.py:120`, `run.sh` or `config.yaml` open read-only in a [Code](mods/code) pane with syntax colors and line numbers. The pane scrolls to the cited line or range (`:120-135`, `#L120-L135`), and a strip under its toolbar repeats the marked line. It follows the file while an agent edits it. Logs (`.out`, `.err`, `.log`) stay at their end, like `tail -f`. Large files show their first 1 MB, and logs show their last 256 KB.
+- **Markdown** opens rendered in a Reader pane, with equations and diagrams, and reloads as an agent writes it.
 - Codex's `vscode://file/…` citation links are treated like plain paths.
 - Paths that an agent wraps onto two lines are joined before opening.
 - A short relative path that doesn't exist where the terminal is gets searched for in that folder's subfolders.
 
-Remote files are copied over `hc exec` into `data/viewr/` under the Herdr home, and nothing is uploaded anywhere else. The Swift renderer compiles on first use. Every other link passes through to `file-preview`. To turn Viewr off, remove `"viewr"` from `link_handlers` in the layout.
+Remote images, PDFs and pages are copied over `hc exec` into `data/viewr/` under the Herdr home. Code and Markdown on a remote machine are read there, and nothing is uploaded anywhere else. The Swift renderer compiles on first use. When the layout's `file-preview` handler claims a file type in its own patterns, Viewr leaves that type to it. Every other link passes through to the next handler. To turn Viewr off, remove `"viewr"` from `link_handlers` in the layout.
 
 ## Dictate: talk to your agents
 
@@ -63,3 +65,15 @@ The 574 MB model isn't part of the main install. Run this once:
 The script installs ffmpeg and whisper-cpp with Homebrew, downloads the model and checks its SHA-256, and creates `data/dictate/words.txt` under the Herdr home. Allow the microphone for Herdr the first time macOS asks.
 
 In `words.txt`, plain lines are names and jargon Whisper should expect. A line like `her door => Herdr` always replaces the left side with the right. The installer binds Command-Shift-M only if that key is still free in `keys.json`.
+
+## Jobs: SLURM jobs in the sidebar
+
+[mods/jobs](mods/jobs) lists your SLURM jobs from every connected machine that has `squeue`, below Agents in the sidebar.
+
+- Running jobs show how long they have run. Waiting jobs show SLURM's reason, such as Priority or Resources. The list refreshes every minute, and ↻ refreshes it now.
+- When a job leaves the queue, a notification says how it ended, using `sacct`: finished, failed, out of time or memory, or cancelled. It includes the runtime, the exit code and the last line of the job's log. Click the notification to open the log.
+- Click a job to open its log beside the terminal. The log view follows the end while the job runs. Interactive jobs have no log.
+- Jobs that end while Herdr is closed are reported the next time it opens.
+- **Command-Shift-J** hides or shows the list. The installer binds it only if the key is still free.
+
+Nothing is installed on the remote machines. The list runs `squeue`, `sacct` and `tail` there over `hc exec`, and machines without SLURM are left out.
