@@ -32,8 +32,10 @@ const MEASURE = 'T=; command -v timeout >/dev/null 2>&1 && T="timeout 25"; '
   + 'if [ -z "$s" ]; then k=$($T du -sk -- "$1" 2>/dev/null | cut -f1); [ -n "$k" ] && s=$((k * 1024)); fi; '
   + 'n=$($T find "$1" -type f 2>/dev/null | wc -l | tr -d " "); echo "$s $n"';
 // Here: one line per download: id, exit ("code endtime"), alive, bytes of finished files,
-// rsync's last progress line, and the last error line once it failed.
+// rsync's last progress line, and the last error line once it failed. The folder also holds
+// Herdr's store.json (this mod's localStorage) and settings.json, which aren't downloads.
 const STATUS = 'cd "$1" 2>/dev/null || exit 0; for m in *.json; do [ -f "$m" ] || continue; id=${m%.json}; '
+  + 'case $id in store|settings) continue;; esac; '
   + 'ex=$(cat "$id.exit" 2>/dev/null); alive=0; '
   + 'if [ -z "$ex" ] && [ -f "$id.pid" ] && kill -0 "$(cat "$id.pid")" 2>/dev/null; then alive=1; fi; '
   + 'got=0; last=; err=; if [ -f "$id.log" ]; then '
@@ -130,6 +132,12 @@ export default class Transfers extends View {
   // MARK: Dialog
 
   initDialog(p, cx) {
+    // A Cmd-click (link.js) says what to show through shared state; it opens us with mod.open.
+    const request = shared("transfers.request");
+    if (!p.path && request && Date.now() - request.at < 20000) {
+      p = { ...p, machine: request.machine, path: request.path };
+      setShared("transfers.request", null);
+    }
     this.home = "";
     this.dest = null;
     this.machine = p.machine ?? this.defaultMachine();
@@ -266,6 +274,8 @@ export default class Transfers extends View {
         this.note = "";
         this.starting = false;
         cx.notify();
+        exec("sh", ["-c", 'mkdir -p "${2%/*}" && printf "%s\\n" "$1" >> "$2"', "transfers",
+          JSON.stringify({ at: new Date().toISOString(), start: want.path, machine: this.machine, error: this.error }), stateDir() + "/dialog.log"]).catch(() => {});
       }
     });
   }
@@ -372,8 +382,8 @@ export default class Transfers extends View {
         const [id, exit, alive, got, last, error] = line.split("\t");
         if (!this.meta[id]) {
           try { this.meta[id] = JSON.parse(await readTextFile(`${stateDir()}/${id}.json`)); } catch { continue; }
-          if (!this.meta[id]) continue;
         }
+        if (this.meta[id]?.id !== id || typeof this.meta[id].name !== "string") continue; // not one of ours
         const [code, ended] = (exit || "").trim().split(/\s+/);
         const current = last && !/xfer#/.test(last) ? Number(last.trim().split(/\s+/)[0]) || 0 : 0;
         rows.push({
@@ -394,6 +404,8 @@ export default class Transfers extends View {
         if (row.exit !== 143 && row.exit !== 20) this.announce(row);
       }
       this.rows = rows;
+      const active = rows.filter((row) => row.active).length;
+      if (active !== (Number(shared("transfers.active")) || 0)) setShared("transfers.active", active);
     } finally {
       this.refreshing = false;
       cx.notify();

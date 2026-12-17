@@ -3,7 +3,7 @@
 // machines are copied here first; everything is drawn from PNGs in data/viewr/cache.
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex, v_virtual_list, Scrollbar } from "gpui-base";
-import { appHome, checking, exec, focused, openOverlay, pickFiles, props, settings, shared, theme, window } from "herdr";
+import { appHome, checking, exec, focused, pickFiles, props, run, setShared, settings, shared, theme, window } from "herdr";
 import { exists, mkdir } from "fs/promises";
 import { copyRemote, hash, isHtml, locate, log, mb, openInBrowser, statFile } from "./remote.js";
 
@@ -290,7 +290,8 @@ export default class Viewr extends View {
         .child(this.button(t, "reload", "↻", (_e, cx) => this.open(this.file, this.machine, cx, this.status === "ready")))
         .child(this.button(t, "external", "Open ↗", () => { exec("open", [this.source || this.file]).catch(() => {}); }, { enabled: Boolean(this.source) }))
         .when(Boolean(this.machine), (el) => el.child(this.button(t, "download", "Download", () => {
-          openOverlay({ mod: "transfers", kind: "dialog", width: 540, height: 480, props: { machine: this.machine, path: this.file } });
+          setShared("transfers.request", { machine: this.machine, path: this.file, at: Date.now() });
+          run("mod.open", { name: "transfers" });
         }))))
       .child(this.button(t, "choose", "…", (_e, cx) => this.choose(cx)));
   }

@@ -166,8 +166,8 @@ def write_json(path, value):
 
 
 PREVIEW_MODS = ("file-preview", "preview-pane")
-# Viewr, Dictate, Code, Jobs and Transfers ship in this repository (mods/<name>) rather than in a pinned source.
-LOCAL_MODS = ("viewr", "dictate", "code", "jobs", "transfers")
+# Viewr, Dictate, Code, Jobs, Transfers and Sections ship in this repository (mods/<name>) rather than in a pinned source.
+LOCAL_MODS = ("viewr", "dictate", "code", "jobs", "transfers", "sections")
 OWNED = ("reader", "md-files", "powr", "spacr", "switchr-agents", "switchr-new-menu",
          "switchr-sheet-tabs", "remote-control") + PREVIEW_MODS + LOCAL_MODS
 

@@ -227,6 +227,16 @@
           "window_drag": true
         },
         {
+          "id": "sections",
+          "type": "block",
+          "size": {
+            "px": 34
+          },
+          "content": {
+            "mod": "sections"
+          }
+        },
+        {
           "id": "sidebar-lists",
           "type": "column",
           "children": [

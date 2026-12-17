@@ -82,10 +82,14 @@ Nothing is installed on the remote machines. The list runs `squeue`, `sacct` and
 
 [mods/transfers](mods/transfers) downloads a file or a whole folder from a connected machine to this Mac.
 
-- **Command-click** a path in a remote terminal that no viewer opens, such as a data file, an archive or a folder. The **Download** button in Code and Viewr panes, **Download from a cluster…** in the palette, and **+** in the sidebar's Transfers list open the same dialog.
+- **Command-click** a path in a remote terminal that no viewer opens, such as a data file, an archive or a folder. A long path that the agent wrapped onto two or three lines works too: the pieces are joined and checked on the machine. The **Download** button in Code and Viewr panes, **Download from a cluster…** in the palette, and **+** in the sidebar's Transfers list open the same dialog.
 - The dialog browses the folder on that machine. Select a file to download it, or download the folder on show. Files go to `~/Downloads` unless you choose another folder, which is remembered.
 - The Transfers list appears in the sidebar while downloads exist. It shows progress, speed and the time left. Downloads continue after the dialog or Herdr closes.
 - × stops a download and **Resume** continues where it stopped. An unfinished file waits in a hidden `.rsync-partial` folder and only gets its name once complete.
 - A notification and a sound report when each download ends. **Show** reveals it in Finder.
 
 Downloads use rsync over ssh with the machine's address from `hc machine ls`. The Mac needs to log in to the machine without a password prompt, for example with an SSH key. The dialog checks free space before it starts. Nothing is installed on the remote machine.
+
+## Sections: show or hide sidebar lists
+
+[mods/sections](mods/sections) adds a row of buttons at the top of the sidebar: **Spaces**, **Agents**, **Jobs** and **Transfers**. Click one to hide or show that list, and the others grow to fill the space. A hidden list's button is outlined, and Herdr remembers the choice. While downloads run, the Transfers button shows how many.
